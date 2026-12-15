@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">StuManage</div>
+          <div class="brand-sub">Admin Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="#dashboard" data-view="dashboard"><span class="nav-dot"></span> Dashboard</a>
+        <a class="nav-item" href="#departmentsSection" data-view="departments"><span class="nav-dot"></span> Departments</a>
+        <a class="nav-item" href="#coursesSection" data-view="courses"><span class="nav-dot"></span> Courses</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="api-pill"><span class="dot-live"></span> API: localhost:8084</div>
+      </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h1>Student Dashboard</h1>
+          <p class="subtitle">Manage students, departments, and course enrollments.</p>
+        </div>
+        <div class="header-actions">
+          <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+          <button id="addBtn" class="btn btn-primary" type="button">+ Add Student</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <div class="stat-card"><div class="stat-icon blue">👥</div><div><p class="stat-label">Total Students</p><p class="stat-value" id="statTotal">0</p></div></div>
+        <div class="stat-card"><div class="stat-icon green">🏛️</div><div><p class="stat-label">Departments</p><p class="stat-value" id="statDepts">0</p></div></div>
+        <div class="stat-card"><div class="stat-icon amber">📚</div><div><p class="stat-label">Courses</p><p class="stat-value" id="statCourses">0</p></div></div>
+        <div class="stat-card"><div class="stat-icon rose">🎯</div><div><p class="stat-label">Avg. Courses / Student</p><p class="stat-value" id="statAvg">0</p></div></div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <section class="card" id="studentsSection">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Students</h2>
+            <p class="card-sub" id="tableSub">All registered students</p>
+          </div>
+          <div class="card-tools">
+            <input id="searchInput" class="search-input" type="search" placeholder="Search by name, ID, dept, course…" />
+            <select id="deptFilter" class="filter-select"><option value="">All departments</option></select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="students-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Courses</th>
+                <th>Address</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <tr><td colspan="7" class="empty-cell">Loading students…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="manage-grid" id="manageSection">
+        <section class="card" id="departmentsSection">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Departments</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="deptForm" class="inline-form" novalidate>
+              <input id="deptNameInput" class="text-input" type="text" placeholder="e.g. Computer Science" />
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+            <span class="field-error" id="deptFormError"></span>
+            <ul id="deptList" class="manage-list"></ul>
+          </div>
+        </section>
+
+        <section class="card" id="coursesSection">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Courses</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="courseForm" class="inline-form" novalidate>
+              <input id="courseNameInput" class="text-input" type="text" placeholder="e.g. Data Structures" />
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+            <span class="field-error" id="courseFormError"></span>
+            <ul id="courseList" class="manage-list"></ul>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Student modal -->
+  <dialog id="studentDialog" class="modal">
+    <form id="studentForm" novalidate>
+      <div class="modal-head">
+        <h2 id="dialogTitle">Add Student</h2>
+        <p class="modal-sub">Student ID is auto-generated. Choose a department and one or more courses.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field field-full" id="studentIdRow" hidden>
+          <label>Student ID</label>
+          <div id="studentIdDisplay" class="readonly-id"></div>
+        </div>
+        <div class="field">
+          <label for="nameInput">Full Name <span class="req">*</span></label>
+          <input id="nameInput" name="name" type="text" placeholder="e.g. Ann Smith" required />
+          <span class="field-error" id="nameError"></span>
+        </div>
+        <div class="field">
+          <label for="emailInput">Email <span class="req">*</span></label>
+          <input id="emailInput" name="email" type="email" placeholder="e.g. ann@example.com" required />
+          <span class="field-error" id="emailError"></span>
+        </div>
+        <div class="field">
+          <label for="departmentSelect">Department <span class="req">*</span></label>
+          <select id="departmentSelect" class="text-input">
+            <option value="">Select a department</option>
+          </select>
+          <span class="field-error" id="departmentError"></span>
+        </div>
+        <div class="field">
+          <label for="addressInput">Address <span class="req">*</span></label>
+          <input id="addressInput" name="address" type="text" placeholder="e.g. 1 Main St, Springfield" required />
+          <span class="field-error" id="addressError"></span>
+        </div>
+        <div class="field field-full">
+          <label>Courses <span class="req">*</span> <span class="hint">(select one or more)</span></label>
+          <div id="coursesPicker" class="courses-picker">
+            <div class="picker-empty">No courses available. Add courses in the Courses panel first.</div>
+          </div>
+          <span class="field-error" id="coursesError"></span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="cancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="saveBtn" class="btn btn-primary" type="submit">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
